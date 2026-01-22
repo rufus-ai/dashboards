@@ -1,1 +1,717 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .filters h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.2em;
+        }
+        
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .preset-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .preset-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-card .subvalue {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .chart-card h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.3em;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .achievements {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .achievements h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.3em;
+        }
+        
+        .achievement-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .achievement-item .medal {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .achievement-item .details {
+            flex: 1;
+        }
+        
+        .achievement-item .name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .achievement-item .stats {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏃‍♂️ Your Fitness Dashboard</h1>
+            <p>Activities from April 2020 - September 2025</p>
+        </div>
+        
+        <div class="filters">
+            <h3>📅 Date Filter</h3>
+            <div class="preset-buttons">
+                <button class="preset-btn" onclick="setPreset('all')">All Time</button>
+                <button class="preset-btn" onclick="setPreset('year')">Last Year</button>
+                <button class="preset-btn" onclick="setPreset('6months')">Last 6 Months</button>
+                <button class="preset-btn" onclick="setPreset('3months')">Last 3 Months</button>
+                <button class="preset-btn" onclick="setPreset('month')">Last Month</button>
+            </div>
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" value="2020-04-12">
+                </div>
+                <div class="filter-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" value="2025-09-08">
+                </div>
+                <div class="filter-buttons">
+                    <button class="btn btn-primary" onclick="applyFilter()">Apply Filter</button>
+                    <button class="btn btn-secondary" onclick="resetFilter()">Reset</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">🏃</div>
+                <div class="label">Total Runs</div>
+                <div class="value">139</div>
+                <div class="subvalue">150 activities total</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">📏</div>
+                <div class="label">Total Distance</div>
+                <div class="value">1,311 km</div>
+                <div class="subvalue">9.4 km avg per run</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">⏱️</div>
+                <div class="label">Total Time</div>
+                <div class="value">122 hrs</div>
+                <div class="subvalue">Running time</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">🔥</div>
+                <div class="label">Calories Burned</div>
+                <div class="value">119,391</div>
+                <div class="subvalue">From running</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">⛰️</div>
+                <div class="label">Elevation Gain</div>
+                <div class="value">9,050 m</div>
+                <div class="subvalue">Total climbed</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">❤️</div>
+                <div class="label">Avg Heart Rate</div>
+                <div class="value">158 bpm</div>
+                <div class="subvalue">Max: 204 bpm</div>
+            </div>
+        </div>
+        
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Monthly Distance (Last 12 Months)</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3>Activity Type Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="achievements">
+            <h3>🏆 Top Achievements</h3>
+            <div class="achievement-list">
+                <div class="achievement-item">
+                    <div class="medal">🥇</div>
+                    <div class="details">
+                        <div class="name">Marine Corps Marathon 2025</div>
+                        <div class="stats">42.97 km • 3 hrs 41 min • 162 bpm avg • Oct 26, 2025</div>
+                    </div>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="medal">🏃</div>
+                    <div class="details">
+                        <div class="name">Longest Training Run</div>
+                        <div class="stats">32.51 km • 3 hrs 4 min • 151 bpm avg • Oct 3, 2025</div>
+                    </div>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="medal">⭐</div>
+                    <div class="details">
+                        <div class="name">Most Active Month</div>
+                        <div class="stats">October 2025 • 13 runs • 177.56 km total</div>
+                    </div>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="medal">💪</div>
+                    <div class="details">
+                        <div class="name">Riley's Rumble Half Marathon 2025</div>
+                        <div class="stats">21.22 km • 1 hr 51 min • 173 bpm avg • Jul 27, 2025</div>
+                    </div>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="medal">🎽</div>
+                    <div class="details">
+                        <div class="name">Rock n Roll DC Half Marathon 2025</div>
+                        <div class="stats">21.29 km • 1 hr 42 min • 177 bpm avg • Mar 15, 2025</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // All activities data
+        const allActivities = {
+            monthly: [
+                {month: '2020-04', distance: 0, runs: 0},
+                {month: '2020-05', distance: 0, runs: 0},
+                {month: '2020-06', distance: 0, runs: 0},
+                {month: '2020-07', distance: 0, runs: 0},
+                {month: '2020-08', distance: 0, runs: 0},
+                {month: '2020-09', distance: 0, runs: 0},
+                {month: '2020-10', distance: 0, runs: 0},
+                {month: '2020-11', distance: 0, runs: 0},
+                {month: '2020-12', distance: 0, runs: 0},
+                {month: '2021-01', distance: 0, runs: 0},
+                {month: '2021-02', distance: 0, runs: 0},
+                {month: '2021-03', distance: 0, runs: 0},
+                {month: '2021-04', distance: 0, runs: 0},
+                {month: '2021-05', distance: 0, runs: 0},
+                {month: '2021-06', distance: 0, runs: 0},
+                {month: '2021-07', distance: 0, runs: 0},
+                {month: '2021-08', distance: 0, runs: 0},
+                {month: '2021-09', distance: 0, runs: 0},
+                {month: '2021-10', distance: 0, runs: 0},
+                {month: '2021-11', distance: 0, runs: 0},
+                {month: '2021-12', distance: 0, runs: 0},
+                {month: '2022-01', distance: 0, runs: 0},
+                {month: '2022-02', distance: 0, runs: 0},
+                {month: '2022-03', distance: 0, runs: 0},
+                {month: '2022-04', distance: 0, runs: 0},
+                {month: '2022-05', distance: 0, runs: 0},
+                {month: '2022-06', distance: 0, runs: 0},
+                {month: '2022-07', distance: 0, runs: 0},
+                {month: '2022-08', distance: 0, runs: 0},
+                {month: '2022-09', distance: 0, runs: 0},
+                {month: '2022-10', distance: 0, runs: 0},
+                {month: '2022-11', distance: 0, runs: 0},
+                {month: '2022-12', distance: 0, runs: 0},
+                {month: '2023-01', distance: 0, runs: 0},
+                {month: '2023-02', distance: 0, runs: 0},
+                {month: '2023-03', distance: 0, runs: 0},
+                {month: '2023-04', distance: 0, runs: 0},
+                {month: '2023-05', distance: 0, runs: 0},
+                {month: '2023-06', distance: 0, runs: 0},
+                {month: '2023-07', distance: 0, runs: 0},
+                {month: '2023-08', distance: 0, runs: 0},
+                {month: '2023-09', distance: 0, runs: 0},
+                {month: '2023-10', distance: 0, runs: 0},
+                {month: '2023-11', distance: 0, runs: 0},
+                {month: '2023-12', distance: 0, runs: 0},
+                {month: '2024-01', distance: 0, runs: 0},
+                {month: '2024-02', distance: 0, runs: 0},
+                {month: '2024-03', distance: 28.81, runs: 3},
+                {month: '2024-04', distance: 13.15, runs: 2},
+                {month: '2024-05', distance: 29.68, runs: 6},
+                {month: '2024-06', distance: 20.15, runs: 3},
+                {month: '2024-07', distance: 41.77, runs: 7},
+                {month: '2024-08', distance: 33.46, runs: 5},
+                {month: '2024-09', distance: 22.52, runs: 4},
+                {month: '2024-10', distance: 32.65, runs: 4},
+                {month: '2024-11', distance: 28.39, runs: 5},
+                {month: '2024-12', distance: 29.69, runs: 5},
+                {month: '2025-01', distance: 39.01, runs: 4},
+                {month: '2025-02', distance: 63.01, runs: 5},
+                {month: '2025-03', distance: 65.08, runs: 6},
+                {month: '2025-04', distance: 0, runs: 0},
+                {month: '2025-05', distance: 0, runs: 0},
+                {month: '2025-06', distance: 47.81, runs: 6},
+                {month: '2025-07', distance: 93.65, runs: 9},
+                {month: '2025-08', distance: 127.88, runs: 14},
+                {month: '2025-09', distance: 176.24, runs: 13},
+                {month: '2025-10', distance: 177.56, runs: 13},
+                {month: '2025-11', distance: 25.75, runs: 4},
+                {month: '2025-12', distance: 32.25, runs: 6},
+                {month: '2026-01', distance: 10.51, runs: 2}
+            ],
+            totals: {
+                runs: 139,
+                totalActivities: 150,
+                distance: 1311.21,
+                avgDistance: 9.43,
+                hours: 121.51,
+                calories: 119391,
+                elevation: 9050,
+                avgHR: 158,
+                maxHR: 204
+            },
+            activities: {
+                'Run': 139,
+                'Ride': 4,
+                'E-Bike Ride': 4,
+                'Workout': 2,
+                'Swim': 1
+            }
+        };
+        
+        let monthlyChart, activityChart;
+        let currentFilter = { start: '2020-04-12', end: '2025-09-08' };
+        
+        function initCharts() {
+            // Monthly Distance Chart
+            const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+            monthlyChart = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Distance (km)',
+                        data: [],
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Activity Type Chart
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            activityChart = new Chart(activityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Run', 'Ride', 'E-Bike Ride', 'Workout', 'Swim'],
+                    datasets: [{
+                        data: [139, 4, 4, 2, 1],
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(237, 100, 166, 0.8)',
+                            'rgba(255, 154, 158, 0.8)',
+                            'rgba(250, 208, 196, 0.8)'
+                        ],
+                        borderWidth: 3,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+            
+            updateDashboard();
+        }
+        
+        function filterDataByDate(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            
+            // Filter monthly data
+            const filtered = allActivities.monthly.filter(item => {
+                const itemDate = new Date(item.month + '-01');
+                return itemDate >= start && itemDate <= end;
+            });
+            
+            // Calculate filtered totals
+            const totals = filtered.reduce((acc, item) => {
+                acc.distance += item.distance;
+                acc.runs += item.runs;
+                return acc;
+            }, { distance: 0, runs: 0 });
+            
+            return { monthly: filtered, totals };
+        }
+        
+        function updateDashboard() {
+            const filtered = filterDataByDate(currentFilter.start, currentFilter.end);
+            
+            // Update stats cards
+            document.querySelector('.stat-card:nth-child(1) .value').textContent = filtered.totals.runs;
+            document.querySelector('.stat-card:nth-child(2) .value').textContent = Math.round(filtered.totals.distance) + ' km';
+            
+            if (filtered.totals.runs > 0) {
+                document.querySelector('.stat-card:nth-child(2) .subvalue').textContent = 
+                    (filtered.totals.distance / filtered.totals.runs).toFixed(1) + ' km avg per run';
+            }
+            
+            // Update monthly chart
+            const labels = filtered.monthly
+                .filter(m => m.distance > 0 || m.runs > 0)
+                .map(m => {
+                    const date = new Date(m.month + '-01');
+                    return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+                });
+            
+            const data = filtered.monthly
+                .filter(m => m.distance > 0 || m.runs > 0)
+                .map(m => m.distance);
+            
+            monthlyChart.data.labels = labels;
+            monthlyChart.data.datasets[0].data = data;
+            monthlyChart.update();
+        }
+        
+        function applyFilter() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (startDate && endDate) {
+                if (new Date(startDate) > new Date(endDate)) {
+                    alert('Start date must be before end date!');
+                    return;
+                }
+                currentFilter = { start: startDate, end: endDate };
+                updateDashboard();
+                
+                // Remove active class from preset buttons
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+            }
+        }
+        
+        function resetFilter() {
+            currentFilter = { start: '2020-04-12', end: '2025-09-08' };
+            document.getElementById('startDate').value = '2020-04-12';
+            document.getElementById('endDate').value = '2025-09-08';
+            updateDashboard();
+            
+            // Remove active class from preset buttons
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+        
+        function setPreset(preset) {
+            const endDate = new Date('2025-09-08');
+            let startDate;
+            
+            switch(preset) {
+                case 'all':
+                    startDate = new Date('2020-04-12');
+                    break;
+                case 'year':
+                    startDate = new Date(endDate);
+                    startDate.setFullYear(startDate.getFullYear() - 1);
+                    break;
+                case '6months':
+                    startDate = new Date(endDate);
+                    startDate.setMonth(startDate.getMonth() - 6);
+                    break;
+                case '3months':
+                    startDate = new Date(endDate);
+                    startDate.setMonth(startDate.getMonth() - 3);
+                    break;
+                case 'month':
+                    startDate = new Date(endDate);
+                    startDate.setMonth(startDate.getMonth() - 1);
+                    break;
+            }
+            
+            const startDateStr = startDate.toISOString().split('T')[0];
+            const endDateStr = endDate.toISOString().split('T')[0];
+            
+            document.getElementById('startDate').value = startDateStr;
+            document.getElementById('endDate').value = endDateStr;
+            
+            currentFilter = { start: startDateStr, end: endDateStr };
+            updateDashboard();
+            
+            // Update active button
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Initialize on page load
+        window.addEventListener('load', initCharts);
+    </script>
+</body>
+</html>
